@@ -38,6 +38,25 @@ describe('normalizeSummary', () => {
     expect(result.endsWith('…')).toBe(true);
   });
 
+  it.each([511, 512])('keeps %i codepoints untouched', length => {
+    const input = 'é'.repeat(length);
+    expect(normalizeSummary(input)).toBe(input);
+  });
+
+  it('truncates 513 codepoints to 511 plus ellipsis', () => {
+    expect(normalizeSummary('é'.repeat(513))).toBe(`${'é'.repeat(511)}…`);
+  });
+
+  it('counts astral characters as one codepoint without splitting surrogate pairs', () => {
+    expect(normalizeSummary('🚀'.repeat(512))).toBe('🚀'.repeat(512));
+    expect(normalizeSummary('🚀'.repeat(513))).toBe(`${'🚀'.repeat(511)}…`);
+  });
+
+  it('counts the "; " separators toward the limit', () => {
+    const result = normalizeSummary(`${'a'.repeat(300)}\n${'b'.repeat(300)}`);
+    expect(result).toBe(`${'a'.repeat(300)}; ${'b'.repeat(209)}…`);
+  });
+
   it('returns empty string for whitespace-only input', () => {
     expect(normalizeSummary('  \n\t\r\n  ')).toBe('');
   });
