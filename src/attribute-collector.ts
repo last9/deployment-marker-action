@@ -16,6 +16,29 @@ export interface AttributeConfig {
   env: string;
 }
 
+const MAX_SUMMARY_LENGTH = 512;
+
+/**
+ * Normalize multi-line text into a single-line Prometheus label value,
+ * truncating to 512 Unicode codepoints with an ellipsis when longer.
+ */
+export function normalizeSummary(text: string): string {
+  const normalized = text
+    .replace(/\r\n/g, '\n')
+    .replace(/\r/g, '\n')
+    .split('\n')
+    .map(line => line.trim())
+    .filter(line => line.length > 0)
+    .join('; ');
+
+  const chars = Array.from(normalized);
+  if (chars.length <= MAX_SUMMARY_LENGTH) {
+    return normalized;
+  }
+
+  return `${chars.slice(0, MAX_SUMMARY_LENGTH - 1).join('')}…`;
+}
+
 /**
  * Collect attributes from GitHub context and custom inputs
  */
@@ -47,6 +70,10 @@ export function collectAttributes(
       attributes['commit_sha'] = commit.sha;
       attributes['ref'] = commit.ref;
       attributes['commit_message'] = commit.message;
+      const summary = normalizeSummary(commit.message);
+      if (summary) {
+        attributes['summary'] = summary;
+      }
       attributes['actor'] = actor.username;
       attributes['event_name'] = event.name;
 
