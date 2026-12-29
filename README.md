@@ -192,6 +192,7 @@ When `include_github_attributes` is `true` (default), the following attributes a
 - `commit_sha` - Commit SHA
 - `ref` - Git ref (branch or tag)
 - `commit_message` - Commit message
+- `summary` - Commit message on one line (non-empty lines trimmed and joined with `; `), truncated to 512 characters with `…`; omitted when the message is blank. Set `summary` in `custom_attributes` to override it
 - `actor` - GitHub username who triggered the workflow
 - `event_name` - GitHub event that triggered the workflow
 
